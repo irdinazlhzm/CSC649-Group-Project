@@ -2499,13 +2499,6 @@ body[data-bubble] .message-content {
     box-shadow: none;
 }
 
-body[data-bubble="cloud"] .message-content::after,
-body[data-bubble="heart"] .message-content::after,
-body[data-bubble="star"] .message-content::after,
-body[data-bubble="bear"] .message-content::after {
-    display: none;
-}
-
 .settings-panel {
     box-shadow: -12px 0 40px rgba(20, 22, 45, 0.12);
 }
@@ -3236,22 +3229,25 @@ body[data-wallpaper] .chat-messages {
     background: transparent;
 }
 
-/* Matching interface colours */
+/* Matching interface colours without overriding bubble colour */
 
-body[data-wallpaper] {
-    --primary: var(--wallpaper-accent) !important;
-    --primary-dark: var(--wallpaper-accent-dark) !important;
-    --primary-light: var(--wallpaper-accent-light) !important;
+body[data-wallpaper] .sidebar,
+body[data-wallpaper] .chat-header,
+body[data-wallpaper] .chat-input-container {
+    --primary: var(--wallpaper-accent);
+    --primary-dark: var(--wallpaper-accent-dark);
+    --primary-light: var(--wallpaper-accent-light);
 }
-
 /* Dark mode wallpaper */
 
 body[data-theme="dark"][data-wallpaper] .main-chat {
     background: linear-gradient( rgba(18, 19, 32, 0.85), rgba(18, 19, 32, 0.85) ), var(--wallpaper-background);
 }
 
-body[data-theme="dark"][data-wallpaper] {
-    --primary-light: var(--wallpaper-accent-dark) !important;
+body[data-theme="dark"][data-wallpaper] .sidebar,
+body[data-theme="dark"][data-wallpaper] .chat-header,
+body[data-theme="dark"][data-wallpaper] .chat-input-container {
+    --primary-light: var(--wallpaper-accent-dark);
 }
 
 body[data-theme="dark"] .wallpaper-demo-bot {
@@ -3590,3 +3586,80 @@ body.guest-mode .sidebar hr {
     padding-top: 0;
     gap: 2px;
 }
+
+/* =========================================
+   DECORATIVE MESSAGE BUBBLE EMOJIS
+   ========================================= */
+
+body[data-bubble="heart"] {
+    --bubble-decoration: "\2764\FE0F";
+}
+
+body[data-bubble="bear"] {
+    --bubble-decoration: "\1F9F8";
+}
+
+body[data-bubble="star"] {
+    --bubble-decoration: "\2B50";
+}
+
+body[data-bubble="cloud"] {
+    --bubble-decoration: "\2601\FE0F";
+}
+
+/* Allow decorations outside message bubbles */
+
+.user-message .message-content {
+    position: relative;
+    overflow: visible;
+}
+
+/* Display selected bubble decoration */
+
+body[data-bubble="heart"] .user-message .message-content::after,
+body[data-bubble="bear"] .user-message .message-content::after,
+body[data-bubble="star"] .user-message .message-content::after,
+body[data-bubble="cloud"] .user-message .message-content::after {
+    content: var(--bubble-decoration);
+    display: block;
+    position: absolute;
+    top: -12px;
+    right: -8px;
+    font-size: 22px;
+    line-height: 1;
+    pointer-events: none;
+    z-index: 2;
+}
+/* Full Height Appearance Settings Panel */
+
+.settings-panel {
+    position: fixed;
+    top: 0;
+    right: 0;
+    bottom: 0;
+    left: auto;
+    margin: 0;
+    height: 100vh;
+    height: 100dvh;
+    max-height: 100dvh;
+    width: min(420px, 100%);
+    max-width: 100%;
+    overflow-y: auto;
+    overflow-x: hidden;
+    box-sizing: border-box;
+}
+
+    /* Appearance Settings Scrollbar */
+
+    .settings-panel::-webkit-scrollbar {
+        width: 5px;
+    }
+
+    .settings-panel::-webkit-scrollbar-thumb {
+        background: var(--primary);
+        border-radius: 10px;
+    }
+
+    .settings-panel::-webkit-scrollbar-track {
+        background: transparent;
+    }
