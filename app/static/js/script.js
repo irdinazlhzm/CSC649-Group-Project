@@ -2762,14 +2762,6 @@ function resetWallpaperPreference() {
 function initializeWallpapers() {
     loadWallpaperPreference();
     applyWallpaper();
-
-    // Manual accent selection restores original appearance.
-    document.querySelectorAll(".colour-option")
-        .forEach(button => {
-            button.addEventListener("click", () => {
-                resetWallpaperPreference();
-            });
-        });
 }
 
 if (document.readyState === "loading") {
