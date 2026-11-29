@@ -3,8 +3,12 @@ import os
 import re
 import time
 
-from .budget_monitoring import get_budget_summary, check_budget_status
-
+from .budget_monitoring import (
+    get_budget_summary,
+    check_budget_status,
+    set_travel_budget,
+    get_travel_budget
+)
 from difflib import get_close_matches
 from dotenv import load_dotenv
 from google import genai
@@ -829,12 +833,210 @@ def is_expense_query(user_question):
 # 6. GENERATE CHATBOT RESPONSE
 # ==========================================
 
-def get_chatbot_response(user_question, user_id=None):
+def get_chatbot_response(user_question, user_id=None, chat_session=None):
     if not user_question or not user_question.strip():
         return "You didn't include a question. Please enter your question."
     # Check whether the question is a currency conversion request.
     currency_request = parse_currency_question(user_question)
 
+    # ==========================================
+    # BUDGET PLANNING - START SETUP
+    # ==========================================
+
+    planning_keywords = [
+        "plan my travel budget",
+        "plan a travel budget",
+        "help me plan my budget",
+        "help me plan the budget",
+        "travel budget plan",
+        "budget planning"
+    ]
+
+    if any(
+        keyword in user_question.lower()
+        for keyword in planning_keywords
+    ):
+
+        if not user_id:
+            return "Please log in to set your travel budget."
+
+        if chat_session is None:
+            return "Please use the web application to set your travel budget."
+
+        chat_session["budget_setup_step"] = "awaiting_amount"
+
+        return (
+            "Sure! I can help you plan your travel budget.\n\n"
+            "First, how much is your total travel budget?\n"
+            "For example: RM10000"
+        )
+
+    # ==========================================
+    # BUDGET PLANNING - SAVE BUDGET AMOUNT
+    # ==========================================
+
+    if (
+        chat_session
+        and chat_session.get("budget_setup_step") == "awaiting_amount"
+    ):
+
+        budget_match = re.fullmatch(
+            r"(?:RM|MYR)?\s*([\d,]+(?:\.\d{1,2})?)",
+            user_question.strip(),
+            re.IGNORECASE
+        )
+
+        if not budget_match:
+            return (
+                "Please enter a valid budget amount.\n"
+                "For example: RM10000"
+            )
+
+        budget_amount = float(
+            budget_match.group(1).replace(",", "")
+        )
+
+        if budget_amount <= 0:
+            return "Your travel budget must be greater than zero. Please try again."
+
+        try:
+            set_travel_budget(user_id, budget_amount)
+
+            chat_session["budget_setup_step"] = "awaiting_destination"
+
+            return (
+                f"Your travel budget of RM{budget_amount:,.2f} "
+                "has been saved successfully!\n\n"
+                "Next, where would you like to travel?"
+            )
+
+        except Exception as error:
+            return f"Sorry, I couldn't save your travel budget. {error}"
+
+    # ==========================================
+    # BUDGET PLANNING - SAVE DESTINATION
+    # ==========================================
+
+    if (
+        chat_session
+        and chat_session.get("budget_setup_step") == "awaiting_destination"
+    ):
+
+        destination = user_question.strip()
+
+        if len(destination) < 2 or len(destination) > 100:
+            return (
+                "Please enter a valid travel destination.\n"
+                "For example: Japan"
+            )
+
+        chat_session["budget_destination"] = destination
+        chat_session["budget_setup_step"] = "awaiting_duration"
+
+        return (
+            f"Great! Your destination is {destination}.\n\n"
+            "How many days will you be travelling?"
+        )
+
+    # ==========================================
+    # BUDGET PLANNING - SAVE TRAVEL DURATION
+    # ==========================================
+
+    if (
+        chat_session
+        and chat_session.get("budget_setup_step") == "awaiting_duration"
+    ):
+
+        duration_match = re.fullmatch(
+            r"(\d+)\s*(?:days?|d)?",
+            user_question.strip(),
+            re.IGNORECASE
+        )
+
+        if not duration_match:
+            return (
+                "Please enter a valid travel duration.\n"
+                "For example: 5 days"
+            )
+
+        duration = int(duration_match.group(1))
+
+        if duration <= 0 or duration > 365:
+            return "Please enter a duration between 1 and 365 days."
+
+        chat_session["budget_duration"] = duration
+        chat_session["budget_setup_step"] = "awaiting_travellers"
+
+        return (
+            f"Got it! You will be travelling for {duration} days.\n\n"
+            "How many people will be travelling?"
+        )
+
+    # ==========================================
+    # BUDGET PLANNING - SAVE NUMBER OF TRAVELLERS
+    # ==========================================
+
+    if (
+        chat_session
+        and chat_session.get("budget_setup_step") == "awaiting_travellers"
+    ):
+
+        traveller_match = re.fullmatch(
+            r"(\d+)",
+            user_question.strip()
+        )
+
+        if not traveller_match:
+            return (
+                "Please enter a valid number of travellers.\n"
+                "For example: 2"
+            )
+
+        travellers = int(traveller_match.group(1))
+
+        if travellers <= 0 or travellers > 50:
+            return "Please enter a number between 1 and 50 travellers."
+
+        chat_session["budget_travellers"] = travellers
+
+        # Retrieve saved trip information
+        destination = chat_session.get("budget_destination")
+        duration = chat_session.get("budget_duration")
+        budget = get_travel_budget(user_id)
+
+                # Generate suggested budget allocation
+        budget_breakdown = {
+            "Flights / Long-distance Transport": budget * 0.35,
+            "Accommodation": budget * 0.30,
+            "Food and Drinks": budget * 0.15,
+            "Local Transportation": budget * 0.10,
+            "Activities and Attractions": budget * 0.05,
+            "Emergency Fund": budget * 0.05
+        }
+
+        breakdown_text = "\n".join(
+            f"- {category}: RM{amount:,.2f}"
+            for category, amount in budget_breakdown.items()
+        )
+
+        per_person_budget = budget / travellers
+
+        # Clear setup state after completing the planning
+        chat_session.pop("budget_setup_step", None)
+
+        return (
+            "Your suggested travel budget breakdown is ready!\n\n"
+            f"Destination: {destination}\n"
+            f"Duration: {duration} days\n"
+            f"Travellers: {travellers}\n\n"
+            f"Total Budget: RM{budget:,.2f}\n"
+            f"Budget per Person: RM{per_person_budget:,.2f}\n\n"
+            "SUGGESTED BUDGET ALLOCATION\n"
+            f"{breakdown_text}\n\n"
+            "Note: This is a suggested allocation based on your "
+            "total budget, not live travel prices. Please verify "
+            "actual flight and accommodation costs before booking."
+        )
 
     # Detect incomplete currency conversion questions
 
@@ -988,6 +1190,7 @@ def get_chatbot_response(user_question, user_id=None):
         re.search(pattern, question)
         for pattern in sensitive_patterns
     )
+
 
     # 4. Handle direct slang questions using the dataset
     slang_question = any(phrase in question for phrase in [

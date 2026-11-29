@@ -90,7 +90,8 @@ def chat():
 
         bot_response = get_chatbot_response(
             user_message,
-            user_id=user_id
+            user_id=user_id,
+            chat_session=session
         )
 
         return jsonify({
