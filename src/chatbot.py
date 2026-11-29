@@ -1115,16 +1115,27 @@ def get_chatbot_response(user_question, user_id=None, chat_session=None):
     
     
     # Check whether the user is asking about travel budget.
-    budget_keywords = [
-        "budget",
-        "spending",
-        "remaining money",
-        "remaining budget",
-        "money left",
-        "how much have i spent"
+    budget_query_patterns = [
+        r"\btravel budget\b",
+        r"\bremaining budget\b",
+        r"\bbudget summary\b",
+        r"\bbudget status\b",
+        r"\bbudget used\b",
+        r"\bhow much budget\b",
+        r"\bcheck (?:my )?(?:travel )?budget\b",
+        r"\bshow (?:my )?(?:travel )?budget\b",
+        r"\bwhat is my (?:travel )?budget\b",
+        r"\bam i (?:over|within) (?:my )?budget\b",
+        r"\b(?:over|under|within) budget\b",
+        r"\bremaining money\b",
+        r"\bmoney left\b",
+        r"\bhow much have i spent\b"
     ]
 
-    if any(keyword in user_question.lower() for keyword in budget_keywords):
+    if any(
+        re.search(pattern, user_question.lower())
+        for pattern in budget_query_patterns
+    ):
 
         if not user_id:
             return "Please log in to check your travel budget."
