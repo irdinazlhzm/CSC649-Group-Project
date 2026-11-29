@@ -97,6 +97,7 @@
 
                 </button>
             </nav>
+            {% if user %}
             <div class="history-search">
 
                 <input type="text"
@@ -114,6 +115,7 @@
 
                 <div id="conversationList"></div>
             </div>
+            {% endif %}
             <!-- Sidebar Quick Settings -->
             <div class="sidebar-settings">
 
@@ -258,7 +260,9 @@
 
                 <div class="welcome-message">
 
-                    <div class="welcome-icon">✈️</div>
+                    <div class="welcome-icon" id="welcomeWallpaperIcon">
+                        &#9992;&#65039;
+                    </div>
 
                     <h1>Where would you like to go?</h1>
 
@@ -552,6 +556,53 @@
                 </div>
 
             </section>
+
+
+            <!-- Chat Wallpaper Settings -->
+            <section class="wallpaper-settings">
+
+                <h3>Chat Wallpaper</h3>
+
+                <p class="wallpaper-description">
+                    Personalize your chat with your favourite wallpaper.
+                </p>
+
+                <div class="wallpaper-grid" id="wallpaperGrid"></div>
+
+                <div class="wallpaper-colour-settings">
+
+                    <h4>Wallpaper Colour</h4>
+
+                    <div class="wallpaper-colour-grid"
+                         id="wallpaperColourGrid">
+                    </div>
+
+                    <p id="wallpaperColourName"
+                       class="wallpaper-colour-name"
+                       aria-live="polite">
+                    </p>
+
+                </div>
+
+                <div class="wallpaper-live-preview"
+                     id="wallpaperLivePreview">
+
+                    <div class="wallpaper-preview-emoji"
+                         id="wallpaperPreviewEmoji">
+                    </div>
+
+                    <div class="wallpaper-demo-bot">
+                        Where would you like to go?
+                    </div>
+
+                    <div class="wallpaper-demo-user">
+                        Let's travel to Japan!
+                    </div>
+
+                </div>
+
+            </section>
+
 
             <!-- Live Preview -->
             <section class="settings-section">

@@ -1784,6 +1784,8 @@ resetSettings.addEventListener("click", () => {
     applyAppearance();
     saveAppearance();
 
+    resetWallpaperPreference();
+
 });
 
 
@@ -2409,4 +2411,387 @@ recognition.onresult = (event) => {
             showVoiceStatus("Voice input stopped.");
         }
     };
+}
+
+
+// =========================================
+// CUSTOMIZABLE CHAT WALLPAPERS
+// =========================================
+
+const wallpaperDesigns = [
+    {
+        id: "default",
+        name: "Original",
+        emoji: "\u2708\uFE0F",
+        colours: [
+            ["Purple", "#F7F8FC", "#EAE6FF", "#6556CC"],
+            ["Pink", "#FFF5F8", "#F9DCE8", "#B9507C"],
+            ["Blue", "#F0F7FF", "#DCEAFF", "#4276B5"],
+            ["Green", "#F1F8EF", "#DCEBD5", "#527C45"]
+        ]
+    },
+    {
+        id: "ribbon",
+        name: "Ribbon & Lace",
+        emoji: "\u{1F380}",
+        colours: [
+            ["Blush Pink", "#FFF7F5", "#F1CDDA", "#B0527C"],
+            ["Baby Blue", "#F4FAFF", "#D2E6FA", "#527EAE"],
+            ["Butter Yellow", "#FFFCEF", "#F5E5AB", "#987526"],
+            ["Soft Lilac", "#FAF4FF", "#E3D2F4", "#8761AD"]
+        ]
+    },
+    {
+        id: "aurora",
+        name: "Aurora Glow",
+        emoji: "\u2728",
+        colours: [
+            ["Dreamy Purple", "#F5D6F6", "#C8D6FF", "#8056B2"],
+            ["Pink Sunset", "#FFD4E5", "#FFE1B8", "#B65D83"],
+            ["Ocean Glow", "#CEF7ED", "#C7DFFF", "#367F9B"],
+            ["Northern Lights", "#C8F3D9", "#D9C7FF", "#527D70"]
+        ]
+    },
+    {
+        id: "waves",
+        name: "Lilac Waves",
+        emoji: "\u{1F337}",
+        colours: [
+            ["Lavender", "#FAF5FF", "#DBCBEE", "#8764AC"],
+            ["Sage Green", "#F3F7EF", "#CDDFC4", "#648451"],
+            ["Peach Cream", "#FFF5EB", "#F4D2BA", "#B77550"],
+            ["Dusty Blue", "#F0F6FC", "#C9DCEC", "#527FA3"]
+        ]
+    },
+    {
+        id: "passport",
+        name: "Passport Diaries",
+        emoji: "\u{1F30D}",
+        colours: [
+            ["Vintage Beige", "#FAF5E9", "#DDD1B8", "#887653"],
+            ["Rose Passport", "#FFF1F2", "#E9C4C7", "#A55E6D"],
+            ["Explorer Green", "#F0F4E8", "#CCD9BA", "#617C4D"],
+            ["Ocean Traveller", "#EDF4FA", "#CBDCEB", "#527897"]
+        ]
+    },
+    {
+        id: "sky",
+        name: "Dreamy Skies",
+        emoji: "\u2601\uFE0F",
+        colours: [
+            ["Blue Sky", "#F0F8FF", "#BDDDF4", "#4D83BA"],
+            ["Pink Clouds", "#FFF1F8", "#F5CDDF", "#B45F91"],
+            ["Lavender Sky", "#F7F0FF", "#DCCDF5", "#8763B6"],
+            ["Night Sky", "#171B35", "#39375E", "#7771BC"]
+        ]
+    }
+];
+
+const WALLPAPER_STORAGE_KEY = "travelMateWallpaper";
+
+let wallpaperPreference = {
+    design: "default",
+    colour: 0,
+    enabled: false
+};
+
+function getWallpaperDesign() {
+    return wallpaperDesigns.find(
+        design => design.id === wallpaperPreference.design
+    ) || wallpaperDesigns[0];
+}
+
+function createWallpaperGradient(design, colour) {
+    const [, start, end] = colour;
+
+    switch (design.id) {
+        case "aurora":
+            return `
+                radial-gradient(
+                    circle at top left,
+                    ${start}, transparent 65%
+                ),
+                radial-gradient(
+                    circle at bottom right,
+                    ${end}, transparent 65%
+                ),
+                linear-gradient(135deg, ${start}, ${end})
+            `;
+
+        case "ribbon":
+            return `linear-gradient(145deg,
+                ${start}, ${end}, ${start})`;
+
+        case "waves":
+            return `linear-gradient(160deg,
+                ${start} 15%, ${end} 65%, ${start})`;
+
+        case "passport":
+            return `linear-gradient(120deg,
+                ${start}, ${end})`;
+
+        case "sky":
+            return `linear-gradient(180deg,
+                ${end}, ${start})`;
+
+        default:
+            return `linear-gradient(135deg,
+                ${start}, ${end})`;
+    }
+}
+
+function saveWallpaperPreference() {
+    try {
+        localStorage.setItem(
+            WALLPAPER_STORAGE_KEY,
+            JSON.stringify(wallpaperPreference)
+        );
+    } catch (error) {
+        console.warn("Unable to save wallpaper:", error);
+    }
+}
+
+function loadWallpaperPreference() {
+    try {
+        const saved = JSON.parse(
+            localStorage.getItem(WALLPAPER_STORAGE_KEY)
+        );
+
+        if (
+            saved &&
+            wallpaperDesigns.some(d => d.id === saved.design) &&
+            Number.isInteger(saved.colour) &&
+            saved.colour >= 0 &&
+            saved.colour < 4
+        ) {
+            wallpaperPreference = {
+                design: saved.design,
+                colour: saved.colour,
+                enabled: saved.enabled === true
+            };
+        }
+    } catch (error) {
+        console.warn("Unable to load wallpaper:", error);
+    }
+}
+
+function applyWallpaper() {
+    const design = getWallpaperDesign();
+    const welcomeIcon = document.getElementById(
+        "welcomeWallpaperIcon"
+    );
+
+    if (welcomeIcon) {
+        welcomeIcon.textContent = design.emoji;
+    }
+    const colour = design.colours[wallpaperPreference.colour];
+    const [name, start, end, accent] = colour;
+
+    const background = createWallpaperGradient(
+        design, colour
+    );
+
+    const body = document.body;
+
+    if (wallpaperPreference.enabled) {
+        body.dataset.wallpaper = design.id;
+
+        body.style.setProperty(
+            "--wallpaper-background", background
+        );
+
+        body.style.setProperty(
+            "--wallpaper-accent", accent
+        );
+
+        body.style.setProperty(
+            "--wallpaper-accent-dark",
+            `color-mix(in srgb, ${accent} 80%, black)`
+        );
+
+        body.style.setProperty(
+            "--wallpaper-accent-light",
+            `color-mix(in srgb, ${accent} 12%, white)`
+        );
+    } else {
+        delete body.dataset.wallpaper;
+    }
+
+    const preview = document.getElementById(
+        "wallpaperLivePreview"
+    );
+
+    if (preview) {
+        preview.style.setProperty(
+            "--wallpaper-preview-bg", background
+        );
+
+        preview.style.setProperty(
+            "--wallpaper-accent", accent
+        );
+    }
+
+    const emoji = document.getElementById(
+        "wallpaperPreviewEmoji"
+    );
+
+    if (emoji) {
+        emoji.textContent = design.emoji;
+    }
+
+    const colourName = document.getElementById(
+        "wallpaperColourName"
+    );
+
+    if (colourName) {
+        colourName.textContent = name;
+    }
+
+    renderWallpaperOptions();
+    renderWallpaperColours();
+}
+
+function renderWallpaperOptions() {
+    const grid = document.getElementById("wallpaperGrid");
+
+    if (!grid) return;
+
+    grid.innerHTML = "";
+
+    wallpaperDesigns.forEach(design => {
+        const button = document.createElement("button");
+
+        button.type = "button";
+        button.className = "wallpaper-option";
+
+        const selected =
+            wallpaperPreference.design === design.id;
+
+        button.classList.toggle("active", selected);
+        button.setAttribute("aria-pressed", selected);
+
+        const preview = document.createElement("span");
+        preview.className = "wallpaper-preview";
+
+        const colourIndex = selected
+            ? wallpaperPreference.colour
+            : 0;
+
+        preview.style.background = createWallpaperGradient(
+            design,
+            design.colours[colourIndex]
+        );
+
+        preview.textContent = design.emoji;
+
+        const label = document.createElement("span");
+        label.textContent = design.name;
+
+        button.append(preview, label);
+
+        button.addEventListener("click", () => {
+            wallpaperPreference.design = design.id;
+            wallpaperPreference.colour = 0;
+            wallpaperPreference.enabled = true;
+
+            applyWallpaper();
+            saveWallpaperPreference();
+
+            grid.querySelector(".active")?.focus();
+        });
+
+        grid.appendChild(button);
+    });
+}
+
+function renderWallpaperColours() {
+    const grid = document.getElementById(
+        "wallpaperColourGrid"
+    );
+
+    if (!grid) return;
+
+    grid.innerHTML = "";
+
+    const design = getWallpaperDesign();
+
+    design.colours.forEach((colour, index) => {
+        const button = document.createElement("button");
+
+        button.type = "button";
+        button.className = "wallpaper-colour-option";
+
+        button.style.setProperty("--swatch", colour[2]);
+
+        button.title = colour[0];
+        button.setAttribute("aria-label", colour[0]);
+
+        const selected =
+            wallpaperPreference.colour === index;
+
+        button.classList.toggle("active", selected);
+        button.setAttribute("aria-pressed", selected);
+
+        button.addEventListener("click", () => {
+            wallpaperPreference.colour = index;
+            wallpaperPreference.enabled = true;
+
+            applyWallpaper();
+            saveWallpaperPreference();
+
+            grid.querySelector(".active")?.focus();
+        });
+
+        grid.appendChild(button);
+    });
+}
+
+function resetWallpaperPreference() {
+    wallpaperPreference = {
+        design: "default",
+        colour: 0,
+        enabled: false
+    };
+
+    document.body.removeAttribute("data-wallpaper");
+
+    saveWallpaperPreference();
+    applyWallpaper();
+}
+
+function initializeWallpapers() {
+    loadWallpaperPreference();
+    applyWallpaper();
+
+    // Manual accent selection restores original appearance.
+    document.querySelectorAll(".colour-option")
+        .forEach(button => {
+            button.addEventListener("click", () => {
+                resetWallpaperPreference();
+            });
+        });
+}
+
+if (document.readyState === "loading") {
+    document.addEventListener(
+        "DOMContentLoaded",
+        initializeWallpapers
+    );
+} else {
+    initializeWallpapers();
+}
+
+// =========================================
+// SIDEBAR LOGIN VISIBILITY
+// =========================================
+
+function updateSidebarLoginVisibility() {
+    const isLoggedIn = Boolean(
+        document.querySelector(".history-search")
+    );
+
+    document.body.classList.toggle(
+        "guest-mode",
+        !isLoggedIn
+    );
 }
