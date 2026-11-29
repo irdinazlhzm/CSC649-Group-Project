@@ -3083,3 +3083,510 @@ body[data-theme="dark"] .travelmate-toast {
         background: #EF4444;
         color: white;
     }
+
+
+/* =========================================
+   CUSTOMIZABLE CHAT WALLPAPERS
+   ========================================= */
+
+.wallpaper-settings {
+    margin: 20px 0;
+}
+
+    .wallpaper-settings h3,
+    .wallpaper-colour-settings h4 {
+        font-size: 14px;
+        color: var(--text-dark);
+        margin-bottom: 8px;
+    }
+
+.wallpaper-description {
+    font-size: 12px;
+    color: var(--text-light);
+    margin-bottom: 14px;
+}
+
+.wallpaper-grid {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 10px;
+}
+
+.wallpaper-option {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 7px;
+    padding: 6px;
+    border: 2px solid transparent;
+    border-radius: 12px;
+    background: transparent;
+    color: var(--text-dark);
+    font-family: inherit;
+    font-size: 11px;
+    cursor: pointer;
+    transition: 0.2s ease;
+}
+
+    .wallpaper-option:hover {
+        transform: translateY(-2px);
+        background: var(--primary-light);
+    }
+
+    .wallpaper-option.active {
+        border-color: var(--primary);
+        background: var(--primary-light);
+    }
+
+.wallpaper-preview {
+    width: 100%;
+    height: 65px;
+    border-radius: 9px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 28px;
+}
+
+.wallpaper-colour-settings {
+    margin-top: 18px;
+}
+
+.wallpaper-colour-grid {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 12px;
+    margin: 12px 0;
+}
+
+.wallpaper-colour-option {
+    width: 32px;
+    height: 32px;
+    border: 2px solid rgba(128, 128, 128, 0.15);
+    border-radius: 50%;
+    background: var(--swatch);
+    cursor: pointer;
+    transition: 0.2s ease;
+}
+
+    .wallpaper-colour-option:hover {
+        transform: scale(1.12);
+    }
+
+    .wallpaper-colour-option.active {
+        outline: 2px solid var(--primary);
+        outline-offset: 3px;
+    }
+
+    .wallpaper-option:focus-visible,
+    .wallpaper-colour-option:focus-visible {
+        outline: 2px solid var(--primary);
+        outline-offset: 3px;
+    }
+
+.wallpaper-colour-name {
+    font-size: 12px;
+    color: var(--text-light);
+}
+
+/* Live wallpaper preview */
+
+.wallpaper-live-preview {
+    margin-top: 16px;
+    padding: 14px;
+    border-radius: 14px;
+    background: var(--wallpaper-preview-bg, #F0EDFF);
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+}
+
+.wallpaper-preview-emoji {
+    text-align: center;
+    font-size: 28px;
+}
+
+.wallpaper-demo-bot,
+.wallpaper-demo-user {
+    padding: 10px 12px;
+    font-size: 11px;
+    border-radius: 12px;
+    max-width: 85%;
+}
+
+.wallpaper-demo-bot {
+    align-self: flex-start;
+    background: #FFFFFF;
+    color: #292A3A;
+}
+
+.wallpaper-demo-user {
+    align-self: flex-end;
+    background: var(--wallpaper-accent, #6556CC);
+    color: #FFFFFF;
+}
+
+/* Apply selected wallpaper */
+
+body[data-wallpaper] .main-chat {
+    background: var(--wallpaper-background);
+}
+
+body[data-wallpaper] .chat-messages {
+    background: transparent;
+}
+
+/* Matching interface colours */
+
+body[data-wallpaper] {
+    --primary: var(--wallpaper-accent) !important;
+    --primary-dark: var(--wallpaper-accent-dark) !important;
+    --primary-light: var(--wallpaper-accent-light) !important;
+}
+
+/* Dark mode wallpaper */
+
+body[data-theme="dark"][data-wallpaper] .main-chat {
+    background: linear-gradient( rgba(18, 19, 32, 0.85), rgba(18, 19, 32, 0.85) ), var(--wallpaper-background);
+}
+
+body[data-theme="dark"][data-wallpaper] {
+    --primary-light: var(--wallpaper-accent-dark) !important;
+}
+
+body[data-theme="dark"] .wallpaper-demo-bot {
+    background: #292A3A;
+    color: #FFFFFF;
+}
+
+/* Allow settings panel to scroll */
+
+.settings-panel {
+    max-height: 85vh;
+    overflow-y: auto;
+}
+
+
+/* Hide conversation history for guests */
+
+body.guest-mode .history-search,
+body.guest-mode .chat-history {
+    display: none !important;
+}
+
+/* Keep appearance and login at the bottom */
+
+body.guest-mode .sidebar-settings {
+    margin-top: auto;
+}
+
+/* Guest sidebar scrolling */
+
+body.guest-mode .sidebar {
+    overflow-y: auto;
+    overflow-x: hidden;
+    scrollbar-width: thin;
+    scrollbar-color: var(--primary) transparent;
+}
+
+    body.guest-mode .sidebar > * {
+        flex-shrink: 0;
+    }
+
+body.guest-mode .sidebar-settings {
+    margin-top: auto;
+}
+
+/* Logged-in sidebar scrolling */
+
+body:not(.guest-mode) .sidebar {
+    overflow-y: auto;
+    overflow: hidden;
+}
+
+body:not(.guest-mode) #conversationList {
+    overflow-y: auto;
+    overflow-x: hidden;
+    min-height: 0;
+}
+
+/* Match workspace colours with wallpaper */
+
+.sidebar .nav-item.active {
+    background: var(--primary-light);
+    color: var(--primary);
+}
+
+    .sidebar .nav-item.active .nav-icon {
+        color: var(--primary);
+    }
+
+.sidebar .nav-item:hover {
+    background: var(--primary-light);
+    color: var(--primary);
+}
+/* Fix sidebar height and accessibility */
+
+.sidebar {
+    height: 100dvh;
+    max-height: 100dvh;
+    box-sizing: border-box;
+    min-height: 0;
+    display: flex;
+    flex-direction: column;
+}
+
+/* Logged-in sidebar */
+
+body:not(.guest-mode) .sidebar {
+    overflow-y: auto;
+    overflow-x: hidden;
+}
+
+.sidebar .chat-history {
+    flex: 1 1 0;
+    min-height: 100px;
+    overflow: hidden;
+    display: flex;
+    flex-direction: column;
+}
+
+#conversationList {
+    flex: 1 1 0;
+    min-height: 0;
+    overflow-y: auto;
+    overflow-x: hidden;
+}
+
+/* Prevent fixed sections from shrinking */
+
+.sidebar-settings,
+.workspace-nav,
+.history-search {
+    flex-shrink: 0;
+}
+
+/* Guest sidebar */
+
+body.guest-mode .sidebar {
+    overflow-y: auto;
+}
+
+
+/* =========================================
+   COMPACT SIDEBAR LAYOUT
+   ========================================= */
+
+.sidebar {
+    padding: 14px 12px;
+    gap: 8px;
+    scrollbar-width: thin;
+}
+
+/* Compact sidebar branding */
+
+.sidebar-header {
+    padding: 4px 0;
+    margin-bottom: 6px;
+    gap: 10px;
+}
+
+    .sidebar-header h1,
+    .sidebar-header h2 {
+        font-size: 18px;
+        margin: 0;
+    }
+
+    .sidebar-header p {
+        font-size: 11px;
+        margin-top: 3px;
+    }
+
+/* Compact New Chat button */
+
+.sidebar .new-chat-btn {
+    padding: 11px 14px;
+    min-height: 38px;
+    margin: 6px 0 10px;
+    font-size: 13px;
+    border-radius: 10px;
+}
+
+/* Compact workspace navigation */
+
+.sidebar .workspace-nav {
+    margin: 0;
+    padding: 0;
+    gap: 3px;
+}
+
+    .sidebar .workspace-nav .nav-item {
+        padding: 8px 10px;
+        min-height: 34px;
+        font-size: 13px;
+        gap: 10px;
+        margin: 0;
+        border-radius: 8px;
+    }
+
+.sidebar .nav-icon {
+    font-size: 16px;
+}
+
+/* Compact search bar */
+
+.sidebar .history-search {
+    margin: 6px 0;
+    padding: 0;
+}
+
+#historySearch {
+    padding: 9px 12px;
+    font-size: 12px;
+    min-height: 34px;
+}
+
+/* Give more space to Recent Conversations */
+
+.sidebar .chat-history {
+    flex: 1 1 0;
+    min-height: 120px;
+    margin: 0;
+    padding: 0;
+    gap: 6px;
+    overflow: hidden;
+}
+
+    .sidebar .chat-history h3,
+    .sidebar .chat-history h4 {
+        font-size: 11px;
+        margin: 6px 0;
+    }
+
+#conversationList {
+    flex: 1 1 0;
+    min-height: 0;
+    margin: 0;
+    padding: 0 3px 0 0;
+    overflow-y: auto;
+    overflow-x: hidden;
+}
+
+    #conversationList > * {
+        flex-shrink: 0;
+        padding: 9px 10px;
+        margin-bottom: 4px;
+        font-size: 12px;
+    }
+
+/* Compact appearance and dark mode */
+
+.sidebar .sidebar-settings {
+    padding: 6px 0;
+    margin-bottom: 0;
+    gap: 3px;
+}
+
+#sidebarSettingsButton,
+#quickThemeButton {
+    padding: 8px 10px;
+    min-height: 32px;
+    font-size: 13px;
+}
+
+/* Compact user profile and logout */
+
+.sidebar .user-profile {
+    padding: 8px;
+    margin: 4px 0;
+    gap: 8px;
+}
+
+.sidebar .user-avatar {
+    width: 32px;
+    height: 32px;
+    font-size: 14px;
+}
+
+.sidebar .logout-btn {
+    padding: 9px 12px;
+    min-height: 34px;
+    margin-top: 6px;
+    font-size: 12px;
+}
+
+/* Reduce spacing between sidebar sections */
+
+.sidebar hr {
+    margin: 6px 0;
+}
+
+/* Keep guest settings at the bottom */
+
+body.guest-mode .sidebar-settings {
+    margin-top: auto;
+}
+/* Compact guest sidebar */
+
+body.guest-mode .sidebar {
+    padding: 10px 12px;
+    gap: 4px;
+    overflow-y: auto;
+    overflow-x: hidden;
+}
+
+body.guest-mode .history-search,
+body.guest-mode .chat-history {
+    display: none !important;
+}
+
+body.guest-mode .workspace-nav .nav-item {
+    padding: 6px 10px;
+    min-height: 30px;
+}
+
+body.guest-mode .new-chat-btn {
+    padding: 9px 12px;
+    margin-bottom: 8px;
+}
+
+body.guest-mode .sidebar-settings {
+    margin-top: auto;
+    padding: 4px 0;
+}
+
+body.guest-mode .sidebar h3 {
+    margin-top: 6px;
+    margin-bottom: 6px;
+}
+
+body.guest-mode .sidebar hr {
+    margin: 4px 0;
+}
+/* Reduce sidebar header spacing */
+
+.sidebar .sidebar-header {
+    margin-bottom: 0;
+    padding-top: 0;
+    padding-bottom: 0;
+}
+
+/* Compact New Chat button */
+
+.sidebar #newChatButton {
+    margin-top: 4px;
+    margin-bottom: 8px;
+    padding: 9px 12px;
+    min-height: 34px;
+    height: auto;
+    font-size: 13px;
+    border-radius: 10px;
+}
+
+/* Reduce workspace spacing */
+
+.sidebar .workspace-nav {
+    margin-top: 0;
+    padding-top: 0;
+    gap: 2px;
+}
