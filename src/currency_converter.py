@@ -250,9 +250,9 @@ def parse_currency_question(user_question):
         re.finditer(alias_pattern, question)
     )
 
-    # Find the amount in the question
+    # Find the amount in the question, including negative values
     amount_match = re.search(
-        r"(?<!\w)(\d+(?:,\d{3})*(?:\.\d+)?|\.\d+)(?!\w)",
+        r"(?<!\w)([+-]?\d+(?:,\d{3})*(?:\.\d+)?|[+-]?\.\d+)(?!\w)",
         question
     )
 

@@ -1048,6 +1048,22 @@ def get_chatbot_response(user_question, user_id=None, chat_session=None):
         "money changer"
     ]
 
+    # Detect currency conversion requests with missing amount
+    if (
+        not currency_request
+        and re.search(
+            r"\b(?:convert|exchange)\b.*\b[A-Z]{3}\b.*\b(?:to|into)\b.*\b[A-Z]{3}\b",
+            user_question,
+            re.IGNORECASE
+        )
+        and not re.search(r"\d", user_question)
+    ):
+        return (
+            "Please provide the amount you want to convert.\n\n"
+            "For example: Convert 100 MYR to USD."
+        )
+
+
     # Detect unsupported three-letter currency codes
     if not currency_request and re.search(
         r"\b(?:convert|exchange)\b.*\b[A-Z]{3}\b.*\b(?:to|into)\b.*\b[A-Z]{3}\b",
@@ -1057,7 +1073,7 @@ def get_chatbot_response(user_question, user_id=None, chat_session=None):
         return (
             "Sorry, I couldn't recognise one or both of the "
             "currency codes. Please check the currency codes "
-            "and try again.\\n\\n"
+            "and try again.\n\n"
             "For example: Convert 100 USD to MYR."
         )
 
