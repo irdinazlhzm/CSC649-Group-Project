@@ -1543,9 +1543,13 @@ def get_chatbot_response(user_question, user_id=None, chat_session=None):
     {source_instructions}
 
     RESPONSE STYLE:
-    1. Use professional, polite and friendly English.
-    2. Answer the user's actual question directly.
-    3. Use clear and simple sentences.
+    1. Respond in the same language used by the user.
+       If the user asks in Malay, reply in Malay.
+       If the user asks in English, reply in English.
+       If the user uses mixed Malay and English,
+       respond naturally using the dominant language.
+    2. Use professional, polite and friendly language.
+    3. Answer the user's actual question directly.
     4. Do not use Gen Z slang, internet slang or excessive emojis.
     5. Never address the user as "bestie", "bro" or similar terms.
     6. Avoid phrases such as "no cap", "leave you on read",
